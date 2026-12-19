@@ -1,0 +1,33 @@
+{% extends 'interviews/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Welcome, {{ user.username }}!</h2>
+
+<h3>Start a new interview</h3>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Start interview</button>
+</form>
+
+<h3>Your past sessions</h3>
+{% if sessions %}
+  <ul>
+    {% for s in sessions %}
+      <li>
+        <a href="{% url 'session_detail' s.id %}">
+          {{ s.get_role_display }} - {{ s.get_difficulty_display }}
+        </a>
+        ({{ s.created_at|date:"d M Y, H:i" }})
+        {% if s.total_score is not None %}
+  - Score: {{ s.total_score }}/10
+{% else %}
+  - Not completed
+{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No sessions yet. Start your first one above!</p>
+{% endif %}
+{% endblock %}

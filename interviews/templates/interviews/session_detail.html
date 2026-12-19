@@ -1,0 +1,37 @@
+{% extends 'interviews/base.html' %}
+{% block title %}Interview Session{% endblock %}
+{% block content %}
+<h2>{{ session.get_role_display }} Interview</h2>
+<p>Difficulty: {{ session.get_difficulty_display }} |
+   Started: {{ session.created_at|date:"d M Y, H:i" }}</p>
+
+{% if completed %}
+  <h3>Your score: {{ session.total_score }} / 10</h3>
+  {% for q in questions %}
+    <div>
+      <p><b>Q{{ q.order_no }}. {{ q.question_text }}</b></p>
+      <p><i>Your answer:</i> {{ q.answer.user_answer|linebreaksbr }}</p>
+      <p><b>Score: {{ q.answer.score }} / 10</b></p>
+      <p><i>Feedback:</i> {{ q.answer.feedback }}</p>
+      <p><i>Model answer:</i> {{ q.answer.model_answer }}</p>
+    </div>
+    <hr>
+  {% endfor %}
+
+{% elif questions %}
+  <form method="post">
+    {% csrf_token %}
+    {% for q in questions %}
+      <p><b>Q{{ q.order_no }}. {{ q.question_text }}</b></p>
+      <textarea name="answer_{{ q.id }}" rows="5" cols="70"
+                maxlength="2000" required>{{ q.draft }}</textarea>
+    {% endfor %}
+    <p><button type="submit">Submit answers</button></p>
+  </form>
+
+{% else %}
+  <p>No questions for this session.</p>
+{% endif %}
+
+<a href="{% url 'dashboard' %}">Back to dashboard</a>
+{% endblock %}

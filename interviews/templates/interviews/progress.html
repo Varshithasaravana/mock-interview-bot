@@ -1,0 +1,58 @@
+{% extends 'interviews/base.html' %}
+{% block title %}My Progress{% endblock %}
+{% block content %}
+<h2>My Progress</h2>
+
+{% if stats.total %}
+  <p>
+    Completed interviews: <b>{{ stats.total }}</b> |
+    Average score: <b>{{ stats.average|floatformat:1 }} / 10</b> |
+    Best score: <b>{{ stats.best }} / 10</b>
+  </p>
+
+  <h3>Score trend</h3>
+  <div style="max-width:700px">
+    <canvas id="trendChart"></canvas>
+  </div>
+
+  <h3>Average by role</h3>
+  <table border="1" cellpadding="6">
+    <tr><th>Role</th><th>Interviews</th><th>Average score</th></tr>
+    {% for r in by_role %}
+      <tr><td>{{ r.role }}</td><td>{{ r.count }}</td><td>{{ r.avg }} / 10</td></tr>
+    {% endfor %}
+  </table>
+
+  <h3>Questions to revisit</h3>
+  <ul>
+    {% for a in weakest %}
+      <li>
+        <a href="{% url 'session_detail' a.question.session.id %}">
+          {{ a.question.question_text }}
+        </a>
+        ({{ a.question.session.get_role_display }}, scored {{ a.score }} / 10)
+      </li>
+    {% endfor %}
+  </ul>
+
+  {{ trend_data|json_script:"trend-data" }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const data = JSON.parse(document.getElementById('trend-data').textContent);
+    new Chart(document.getElementById('trendChart'), {
+      type: 'line',
+      data: {
+        labels: data.labels,
+        datasets: [{
+          label: 'Session score (out of 10)',
+          data: data.scores,
+          tension: 0.3
+        }]
+      },
+      options: { scales: { y: { min: 0, max: 10 } } }
+    });
+  </script>
+{% else %}
+  <p>No completed interviews yet. Finish one to see your progress here.</p>
+{% endif %}
+{% endblock %}
